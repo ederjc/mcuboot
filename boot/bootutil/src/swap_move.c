@@ -142,7 +142,7 @@ swap_read_status_bytes(const struct flash_area *fap,
     uint8_t status;
     int max_entries;
     int found_idx;
-    uint8_t write_sz;
+    uint32_t write_sz;
     int move_entries;
     int rc;
     int last_rc;
