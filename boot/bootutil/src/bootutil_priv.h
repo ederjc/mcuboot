@@ -118,6 +118,12 @@ _Static_assert(MCUBOOT_BOOT_TMPBUF_SZ > 0,
 #define MCUBOOT_SWAP_USING_SCRATCH 1
 #endif
 
+/* Scratch mode is only resolved here, after bootutil_public.h has been included. */
+#if defined(MCUBOOT_SWAP_USING_SCRATCH) && defined(MCUBOOT_BOOT_MAX_ALIGN)
+_Static_assert(BOOT_SWAP_MAX_ALIGN_VALID(MCUBOOT_BOOT_MAX_ALIGN),
+               "Unsupported value for MCUBOOT_BOOT_MAX_ALIGN for SWAP upgrade modes");
+#endif
+
 #if defined(MCUBOOT_SWAP_USING_OFFSET)
 #define BOOT_STATUS_OP_SWAP     1
 #else

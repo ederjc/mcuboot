@@ -321,6 +321,10 @@ class Image:
         self.save_enctlv = save_enctlv
         self.enctlv_len = 0
         self.max_align = max(DEFAULT_MAX_ALIGN, align) if max_align is None else int(max_align)
+        if self.max_align < align:
+            raise click.BadParameter(
+                f"--max-align ({self.max_align}) must not be smaller than "
+                f"--align ({align})")
         self.non_bootable = non_bootable
         self.vid = vid
         self.cid = cid

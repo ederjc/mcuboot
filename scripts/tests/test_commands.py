@@ -116,3 +116,35 @@ def test_cmd_dif_help(command1, command2):
         assert result_cmd2.exit_code == 0
 
         assert result_cmd1.output != result_cmd2.output
+
+
+def _sign_512(tmp_path, *extra):
+    infile = tmp_path / "app.bin"
+    infile.write_bytes(bytes(range(256)) * 4)
+    outfile = tmp_path / "signed.bin"
+    result = CliRunner().invoke(
+        imgtool,
+        ["sign", "--version", "1.0.0", "--header-size", "0x200",
+         "--pad-header", "--slot-size", "0x40000", "--align", "512",
+         "--confirm", *extra, str(infile), str(outfile)],
+    )
+    return result, outfile
+
+
+def test_sign_512_align_trailer(tmp_path):
+    """--align 512 alone sets the 512-byte trailer magic and image_ok offset"""
+    result, outfile = _sign_512(tmp_path)
+    assert result.exit_code == 0, result.output
+    data = outfile.read_bytes()
+    magic = bytes([0x00, 0x02, 0x2d, 0xe1, 0x5d, 0x29, 0x41, 0x0b,
+                   0x8d, 0x77, 0x67, 0x9c, 0x11, 0x0f, 0x1f, 0x8a])
+    assert data[-16:] == magic
+    assert data[-1024] == 0x01
+
+
+def test_sign_rejects_max_align_below_align(tmp_path):
+    """A --max-align smaller than --align would emit an unreadable trailer"""
+    result, outfile = _sign_512(tmp_path, "--max-align", "8")
+    assert result.exit_code != 0
+    assert "--max-align" in result.output
+    assert not outfile.exists()
