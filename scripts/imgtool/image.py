@@ -321,6 +321,10 @@ class Image:
         self.save_enctlv = save_enctlv
         self.enctlv_len = 0
         self.max_align = max(DEFAULT_MAX_ALIGN, align) if max_align is None else int(max_align)
+        if self.max_align < align:
+            raise click.BadParameter(
+                f"--max-align ({self.max_align}) must not be smaller than "
+                f"--align ({align})")
         self.non_bootable = non_bootable
         self.vid = vid
         self.cid = cid
@@ -861,7 +865,7 @@ class Image:
         if overwrite_only:
             return self.max_align * 2 + magic_align_size
         else:
-            if write_size not in set([1, 2, 4, 8, 16, 32]):
+            if write_size not in set([1, 2, 4, 8, 16, 32, 64, 128, 256, 512]):
                 raise click.BadParameter(f"Invalid alignment: {write_size}")
             m = DEFAULT_MAX_SECTORS if max_sectors is None else max_sectors
             trailer = m * 3 * write_size  # status area

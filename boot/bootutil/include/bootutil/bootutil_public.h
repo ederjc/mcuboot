@@ -76,10 +76,14 @@ extern "C" {
 
 #define BOOT_MAGIC_SZ           16
 
+/* Swap upgrade modes support power-of-two maximum alignments from 8 to 512. */
+#define BOOT_SWAP_MAX_ALIGN_VALID(align) \
+    ((align) >= 8 && (align) <= 512 && ((align) & ((align) - 1)) == 0)
+
 #ifdef MCUBOOT_BOOT_MAX_ALIGN
 
 #if defined(MCUBOOT_SWAP_USING_MOVE) || defined(MCUBOOT_SWAP_USING_SCRATCH) || defined(MCUBOOT_SWAP_USING_OFFSET)
-_Static_assert(MCUBOOT_BOOT_MAX_ALIGN >= 8 && MCUBOOT_BOOT_MAX_ALIGN <= 32,
+_Static_assert(BOOT_SWAP_MAX_ALIGN_VALID(MCUBOOT_BOOT_MAX_ALIGN),
                "Unsupported value for MCUBOOT_BOOT_MAX_ALIGN for SWAP upgrade modes");
 #endif
 
